@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoify — Smart Invoice & GST Studio | Built by Vyomesh Mishra</title>
+    <meta name="description" content="Free instant online Smart Invoice & GST Generator with live preview, auto tax calculation, custom color themes, and PDF download. Built by Vyomesh Mishra for Digital Heroes.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="brand-logo">
+                <i data-lucide="file-spreadsheet" class="logo-icon"></i>
+            </div>
+            <div class="brand-text">
+                <h1>Invoify <span class="badge-pro">FREE</span></h1>
+                <p class="brand-tagline">Smart Invoice & GST Studio</p>
+            </div>
+        </div>
+
+        <!-- Center / Author Attribution (Mandatory Req 3) -->
+        <div class="header-author hidden-mobile">
+            <span class="author-label">Developer Trial Project</span>
+            <div class="author-info">
+                <i data-lucide="user-check" class="icon-sm"></i>
+                <strong>Vyomesh Mishra</strong>
+                <span class="separator">•</span>
+                <a href="mailto:mishravyomesh14@gmail.com" class="author-email">mishravyomesh14@gmail.com</a>
+            </div>
+        </div>
+
+        <!-- Right Controls & Mandatory CTA (Mandatory Req 2) -->
+        <div class="header-actions">
+            <!-- Theme Color Pickers -->
+            <div class="theme-palette hidden-mobile" title="Select Accent Color">
+                <button class="palette-btn active" data-color="emerald" style="--btn-color: #10b981;"></button>
+                <button class="palette-btn" data-color="sapphire" style="--btn-color: #3b82f6;"></button>
+                <button class="palette-btn" data-color="amethyst" style="--btn-color: #8b5cf6;"></button>
+                <button class="palette-btn" data-color="amber" style="--btn-color: #f59e0b;"></button>
+                <button class="palette-btn" data-color="rose" style="--btn-color: #f43f5e;"></button>
+            </div>
+
+            <!-- Dark / Light Mode Toggle -->
+            <button id="themeToggleBtn" class="btn-icon" title="Toggle Dark/Light Mode">
+                <i data-lucide="sun" class="icon-sun"></i>
+                <i data-lucide="moon" class="icon-moon"></i>
+            </button>
+
+            <!-- MANDATORY CTA BUTTON -->
+            <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer" class="dh-button">
+                <span>Built for Digital Heroes</span>
+                <i data-lucide="external-link" class="icon-xs"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+        
+        <!-- ==================== LEFT COLUMN: EDITOR FORM ==================== -->
+        <section class="editor-panel no-print">
+            <div class="editor-header">
+                <div class="editor-title">
+                    <i data-lucide="sliders" class="icon-md"></i>
+                    <h2>Invoice Builder</h2>
+                </div>
+                <div class="editor-quick-actions">
+                    <button id="loadSampleBtn" class="btn btn-secondary btn-sm">
+                        <i data-lucide="sparkles" class="icon-xs accent-glow"></i>
+                        Load Demo
+                    </button>
+                    <button id="resetFormBtn" class="btn btn-ghost btn-sm" title="Clear Form">
+                        <i data-lucide="rotate-ccw" class="icon-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-content scroll-container">
+                
+                <!-- 1. Document Meta -->
+                <div class="form-card">
+                    <h3 class="card-title"><i data-lucide="hash" class="icon-sm"></i> Document Settings</h3>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="invNumber">Invoice #</label>
+                            <input type="text" id="invNumber" class="input" value="INV-2026-001">
+                        </div>
+                        <div class="form-group">
+                            <label for="invDate">Issue Date</label>
+                            <input type="date" id="invDate" class="input">
+                        </div>
+                        <div class="form-group">
+                            <label for="dueDate">Due Date</label>
+                            <input type="date" id="dueDate" class="input">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-3">
+                        <div class="form-group">
+                            <label for="currencySelect">Currency</label>
+                            <select id="currencySelect" class="input">
+                                <option value="INR" selected>₹ Indian Rupee (INR)</option>
+                                <option value="USD">$ US Dollar (USD)</option>
+                                <option value="EUR">€ Euro (EUR)</option>
+                                <option value="GBP">£ British Pound (GBP)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taxTypeSelect">GST / Tax Mode</label>
+                            <select id="taxTypeSelect" class="input">
+                                <option value="CGST_SGST" selected>CGST + SGST (Intra-State)</option>
+                                <option value="IGST">IGST (Inter-State)</option>
+                                <option value="FLAT">Flat Tax %</option>
+                                <option value="NONE">No Tax (0%)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Sender / Company Details -->
+                <div class="form-card">
+                    <h3 class="card-title"><i data-lucide="building-2" class="icon-sm"></i> Your Company Info</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="senderName">Company / Your Name</label>
+                            <input type="text" id="senderName" class="input" placeholder="e.g. Vyomesh Mishra Tech">
+                        </div>
+                        <div class="form-group">
+                            <label for="senderGst">GSTIN / Tax ID</label>
+                            <input type="text" id="senderGst" class="input" placeholder="e.g. 09AAAAA0000A1Z5">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-3">
+                        <div class="form-group">
+                            <label for="senderEmail">Email Address</label>
+                            <input type="email" id="senderEmail" class="input" placeholder="mishravyomesh14@gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="senderPhone">Phone Number</label>
+                            <input type="text" id="senderPhone" class="input" placeholder="+91 7651950803">
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="senderAddress">Billing Address</label>
+                        <textarea id="senderAddress" class="input textarea" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Company Logo URL or Image</label>
+                        <div class="logo-upload-wrapper">
+                            <input type="text" id="senderLogoUrl" class="input" placeholder="Paste Logo URL or select file...">
+                            <label class="btn btn-secondary btn-upload">
+                                <i data-lucide="upload" class="icon-xs"></i> Browse
+                                <input type="file" id="senderLogoFile" accept="image/*" hidden>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Client / Bill To -->
+                <div class="form-card">
+                    <h3 class="card-title"><i data-lucide="user" class="icon-sm"></i> Bill To (Client)</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="clientName">Client Name / Business</label>
+                            <input type="text" id="clientName" class="input" placeholder="e.g. Digital Heroes Co.">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientGst">Client GSTIN / Tax ID</label>
+                            <input type="text" id="clientGst" class="input" placeholder="Optional">
+                        </div>
+                    </div>
+                    <div class="grid-2 mt-3">
+                        <div class="form-group">
+                            <label for="clientEmail">Client Email</label>
+                            <input type="email" id="clientEmail" class="input" placeholder="contact@digitalheroesco.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="clientPhone">Client Phone</label>
+                            <input type="text" id="clientPhone" class="input" placeholder="Optional">
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="clientAddress">Client Address</label>
+                        <textarea id="clientAddress" class="input textarea" rows="2" placeholder="Client billing address"></textarea>
+                    </div>
+                </div>
+
+                <!-- 4. Line Items -->
+                <div class="form-card">
+                    <div class="card-header-flex">
+                        <h3 class="card-title"><i data-lucide="shopping-cart" class="icon-sm"></i> Invoice Items</h3>
+                        <button id="addItemBtn" class="btn btn-primary btn-sm">
+                            <i data-lucide="plus" class="icon-xs"></i> Add Item
+                        </button>
+                    </div>
+                    <div id="itemsContainer" class="items-list mt-3">
+                        <!-- Items populated dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- 5. Totals & Extras -->
+                <div class="form-card">
+                    <h3 class="card-title"><i data-lucide="calculator" class="icon-sm"></i> Adjustments & Discounts</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="discountInput">Discount Amount</label>
+                            <div class="input-with-prefix">
+                                <span class="currency-prefix">₹</span>
+                                <input type="number" id="discountInput" class="input" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="shippingInput">Shipping / Extra Charges</label>
+                            <div class="input-with-prefix">
+                                <span class="currency-prefix">₹</span>
+                                <input type="number" id="shippingInput" class="input" min="0" step="0.01" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Payment Terms & Notes -->
+                <div class="form-card">
+                    <h3 class="card-title"><i data-lucide="credit-card" class="icon-sm"></i> Payment Details & Notes</h3>
+                    <div class="form-group">
+                        <label for="bankDetails">Bank / UPI / Payment Info</label>
+                        <textarea id="bankDetails" class="input textarea" rows="2" placeholder="Bank Name: HDFC&#10;A/C: 1234567890 • IFSC: HDFC0001234&#10;UPI ID: vyomesh@okhdfcbank"></textarea>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="termsNotes">Terms & Conditions</label>
+                        <textarea id="termsNotes" class="input textarea" rows="2" placeholder="1. Payment is due within 15 days.&#10;2. Thank you for your business!"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== RIGHT COLUMN: LIVE PREVIEW & EXPORT ==================== -->
+        <section class="preview-panel">
+            <div class="preview-toolbar no-print">
+                <div class="toolbar-status">
+                    <span class="status-indicator"></span>
+                    <span>Live Preview</span>
+                </div>
+                <div class="toolbar-actions">
+                    <button id="copyShareUrlBtn" class="btn btn-secondary">
+                        <i data-lucide="share-2" class="icon-xs"></i>
+                        <span>Copy Link</span>
+                    </button>
+                    <button id="downloadPdfBtn" class="btn btn-primary btn-glow">
+                        <i data-lucide="printer" class="icon-xs"></i>
+                        <span>Print / Save PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toast Notification -->
+            <div id="toast" class="toast hidden">
+                <i data-lucide="check-circle" class="icon-sm toast-icon"></i>
+                <span id="toastMessage">Action completed!</span>
+            </div>
+
+            <div class="preview-viewport scroll-container">
+                <!-- Actual Paper Container -->
+                <div id="invoicePaper" class="invoice-paper">
+                    
+                    <!-- Paper Top -->
+                    <div class="paper-header">
+                        <div class="paper-logo-area">
+                            <img id="prevLogo" src="" alt="Logo" class="prev-logo hidden">
+                            <div id="prevSenderNameDefault" class="prev-company-title">Vyomesh Mishra</div>
+                        </div>
+                        <div class="paper-title-area">
+                            <h2 class="paper-inv-title">INVOICE</h2>
+                            <div class="paper-meta-grid">
+                                <span class="meta-lbl">Invoice No:</span>
+                                <strong id="prevInvNum">#INV-2026-001</strong>
+                                
+                                <span class="meta-lbl">Date:</span>
+                                <span id="prevInvDate">26 Jun 2026</span>
+                                
+                                <span class="meta-lbl">Due Date:</span>
+                                <span id="prevDueDate">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paper-divider"></div>
+
+                    <!-- From & To Addresses -->
+                    <div class="paper-addresses-grid">
+                        <div class="address-box">
+                            <span class="box-lbl">ISSUED BY:</span>
+                            <strong id="prevSenderName" class="box-name">Vyomesh Mishra</strong>
+                            <div id="prevSenderAddress" class="box-text">Greater Noida, India</div>
+                            <div id="prevSenderContact" class="box-text mt-1">mishravyomesh14@gmail.com</div>
+                            <div id="prevSenderGst" class="box-gst mt-1">GSTIN: -</div>
+                        </div>
+
+                        <div class="address-box">
+                            <span class="box-lbl">BILL TO:</span>
+                            <strong id="prevClientName" class="box-name">Client Name</strong>
+                            <div id="prevClientAddress" class="box-text">-</div>
+                            <div id="prevClientContact" class="box-text mt-1">-</div>
+                            <div id="prevClientGst" class="box-gst mt-1">GSTIN: -</div>
+                        </div>
+                    </div>
+
+                    <!-- Line Items Table -->
+                    <div class="paper-table-wrapper mt-4">
+                        <table class="paper-table">
+                            <thead>
+                                <tr>
+                                    <th class="th-desc">Item Description</th>
+                                    <th class="th-hsn">HSN/SAC</th>
+                                    <th class="th-qty">Qty</th>
+                                    <th class="th-rate">Rate</th>
+                                    <th class="th-tax">Tax</th>
+                                    <th class="th-amt">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prevItemsTbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Calculations & Summary -->
+                    <div class="paper-summary-grid mt-4">
+                        <div class="summary-left">
+                            <div class="payment-info-box">
+                                <span class="box-lbl">PAYMENT DETAILS</span>
+                                <div id="prevBankDetails" class="box-text whitespace-pre">Bank details not specified.</div>
+                            </div>
+                        </div>
+
+                        <div class="summary-right">
+                            <div class="calc-row">
+                                <span>Subtotal</span>
+                                <strong id="prevSubtotal">₹0.00</strong>
+                            </div>
+
+                            <div id="prevCgstRow" class="calc-row text-muted">
+                                <span>CGST</span>
+                                <span id="prevCgstAmt">₹0.00</span>
+                            </div>
+                            <div id="prevSgstRow" class="calc-row text-muted">
+                                <span>SGST</span>
+                                <span id="prevSgstAmt">₹0.00</span>
+                            </div>
+                            <div id="prevIgstRow" class="calc-row text-muted hidden">
+                                <span>IGST</span>
+                                <span id="prevIgstAmt">₹0.00</span>
+                            </div>
+
+                            <div id="prevDiscountRow" class="calc-row text-discount hidden">
+                                <span>Discount</span>
+                                <span id="prevDiscountAmt">-₹0.00</span>
+                            </div>
+                            <div id="prevShippingRow" class="calc-row hidden">
+                                <span>Shipping / Extra</span>
+                                <span id="prevShippingAmt">₹0.00</span>
+                            </div>
+
+                            <div class="calc-divider"></div>
+
+                            <div class="calc-row row-total">
+                                <span>Total Amount</span>
+                                <strong id="prevGrandTotal">₹0.00</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amount in words -->
+                    <div class="paper-words mt-4">
+                        <span class="words-lbl">Amount in Words:</span>
+                        <em id="prevWords">Zero Rupees Only</em>
+                    </div>
+
+                    <div class="paper-divider mt-4"></div>
+
+                    <!-- Terms & Footer -->
+                    <div class="paper-footer-grid">
+                        <div class="terms-area">
+                            <span class="box-lbl">TERMS & CONDITIONS</span>
+                            <div id="prevTerms" class="box-text whitespace-pre">Thank you for your business!</div>
+                        </div>
+                        <div class="sign-area">
+                            <div class="sign-line"></div>
+                            <span>Authorized Signatory</span>
+                            <strong id="prevSignName">Vyomesh Mishra</strong>
+                        </div>
+                    </div>
+
+                    <!-- Mandatory Req 3 Bottom Badge on PDF -->
+                    <div class="paper-attribution-footer">
+                        <span>Free Invoice Generator • Built by <strong>Vyomesh Mishra</strong> (mishravyomesh14@gmail.com)</span>
+                        <span>digitalheroesco.com</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer no-print">
+        <div class="footer-content">
+            <p>
+                <strong>Invoify</strong> — Custom Software Developer Trial Task for Digital Heroes. 
+                Built with 100% Vanilla HTML/CSS/JS (₹0 Spent).
+            </p>
+            <div class="footer-links">
+                <span>Developer: <strong>Vyomesh Mishra</strong></span>
+                <a href="mailto:mishravyomesh14@gmail.com">mishravyomesh14@gmail.com</a>
+                <a href="https://github.com/vyomeshh" target="_blank">GitHub (@vyomeshh)</a>
+                <a href="https://digitalheroesco.com" target="_blank" class="dh-link">Digital Heroes Co.</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
