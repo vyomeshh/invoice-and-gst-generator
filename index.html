@@ -134,7 +134,7 @@
                             <input type="text" id="senderName" class="input" placeholder="e.g. Vyomesh Mishra Tech">
                         </div>
                         <div class="form-group">
-                            <label for="senderGst">GSTIN / Tax ID</label>
+                            <label for="senderGst">GSTIN / Tax ID <span id="senderGstBadge" class="gst-badge hidden"></span></label>
                             <input type="text" id="senderGst" class="input" placeholder="e.g. 09AAAAA0000A1Z5">
                         </div>
                     </div>
@@ -173,7 +173,7 @@
                             <input type="text" id="clientName" class="input" placeholder="e.g. Digital Heroes Co.">
                         </div>
                         <div class="form-group">
-                            <label for="clientGst">Client GSTIN / Tax ID</label>
+                            <label for="clientGst">Client GSTIN / Tax ID <span id="clientGstBadge" class="gst-badge hidden"></span></label>
                             <input type="text" id="clientGst" class="input" placeholder="Optional">
                         </div>
                     </div>
@@ -204,6 +204,14 @@
                     <div id="itemsContainer" class="items-list mt-3">
                         <!-- Items populated dynamically by JS -->
                     </div>
+                    <datalist id="hsnList">
+                        <option value="998314">998314 - IT Design & Development Services (18%)</option>
+                        <option value="998315">998315 - Hosting & Infrastructure Services (18%)</option>
+                        <option value="998319">998319 - Other IT & Professional Services (18%)</option>
+                        <option value="998211">998211 - Legal & Accounting Services (18%)</option>
+                        <option value="998311">998311 - Management Consulting Services (18%)</option>
+                        <option value="8523">8523 - Software Packaged / Downloadable (18%)</option>
+                    </datalist>
                 </div>
 
                 <!-- 5. Totals & Extras -->
@@ -231,8 +239,12 @@
                 <div class="form-card">
                     <h3 class="card-title"><i data-lucide="credit-card" class="icon-sm"></i> Payment Details & Notes</h3>
                     <div class="form-group">
-                        <label for="bankDetails">Bank / UPI / Payment Info</label>
-                        <textarea id="bankDetails" class="input textarea" rows="2" placeholder="Bank Name: HDFC&#10;A/C: 1234567890 • IFSC: HDFC0001234&#10;UPI ID: vyomesh@okhdfcbank"></textarea>
+                        <label for="bankDetails">Bank / Payment Info</label>
+                        <textarea id="bankDetails" class="input textarea" rows="2" placeholder="Bank Name: HDFC&#10;A/C: 1234567890 • IFSC: HDFC0001234"></textarea>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="upiIdInput">UPI ID (for Instant Payment QR)</label>
+                        <input type="text" id="upiIdInput" class="input" placeholder="e.g. username@okhdfcbank">
                     </div>
                     <div class="form-group mt-3">
                         <label for="termsNotes">Terms & Conditions</label>
@@ -341,6 +353,16 @@
                                 <span class="box-lbl">PAYMENT DETAILS</span>
                                 <div id="prevBankDetails" class="box-text whitespace-pre">Bank details not specified.</div>
                             </div>
+                            <div id="prevQrBox" class="qr-payment-box mt-3 hidden">
+                                <span class="box-lbl">INSTANT UPI PAYMENT</span>
+                                <div class="qr-wrapper">
+                                    <img id="prevQrImg" alt="UPI QR Code" src="">
+                                    <div class="qr-details">
+                                        <span class="qr-id" id="prevQrId"></span>
+                                        <span class="qr-hint">Scan with any UPI app to pay</span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="summary-right">
@@ -378,6 +400,25 @@
                                 <strong id="prevGrandTotal">₹0.00</strong>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- GSTR Tax Breakdown Table -->
+                    <div id="prevTaxTableBox" class="paper-tax-breakdown mt-4 hidden">
+                        <span class="words-lbl">HSN-wise Tax Summary (GSTR Compliant):</span>
+                        <table class="paper-table tax-summary-table mt-1">
+                            <thead>
+                                <tr>
+                                    <th>HSN/SAC</th>
+                                    <th>Taxable Value</th>
+                                    <th>CGST Amt</th>
+                                    <th>SGST Amt</th>
+                                    <th>IGST Amt</th>
+                                    <th>Total Tax</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prevTaxTbody">
+                            </tbody>
+                        </table>
                     </div>
 
                     <!-- Amount in words -->

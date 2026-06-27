@@ -40,6 +40,7 @@ const SAMPLE_STATE = {
     },
     notes: {
         bankDetails: "Bank Name: HDFC Bank\nAccount No: 50100234567890 • IFSC: HDFC0001234\nUPI ID: mishravyomesh14@okhdfcbank",
+        upiId: "mishravyomesh14@okhdfcbank",
         terms: "1. Payment is due within 15 days of invoice date.\n2. Please mention Invoice Number in bank transfer notes.\n3. Thank you for partnering with Digital Heroes!"
     }
 };
@@ -90,6 +91,7 @@ const DOM = {
     shippingInput: document.getElementById('shippingInput'),
     bankDetails: document.getElementById('bankDetails'),
     termsNotes: document.getElementById('termsNotes'),
+    upiIdInput: document.getElementById('upiIdInput'),
 
     // Preview Elements
     prevLogo: document.getElementById('prevLogo'),
@@ -121,11 +123,89 @@ const DOM = {
     prevGrandTotal: document.getElementById('prevGrandTotal'),
     prevWords: document.getElementById('prevWords'),
     prevTerms: document.getElementById('prevTerms'),
-    prevSignName: document.getElementById('prevSignName')
+    prevSignName: document.getElementById('prevSignName'),
+    prevQrBox: document.getElementById('prevQrBox'),
+    prevQrImg: document.getElementById('prevQrImg'),
+    prevQrId: document.getElementById('prevQrId'),
+    prevTaxTableBox: document.getElementById('prevTaxTableBox'),
+    prevTaxTbody: document.getElementById('prevTaxTbody')
 };
 
 // Currency Symbols & Formatting
 const CURRENCY_SYMBOLS = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
+
+const INDIAN_STATES = {
+    "01": "Jammu & Kashmir", "02": "Himachal Pradesh", "03": "Punjab", "04": "Chandigarh",
+    "05": "Uttarakhand", "06": "Haryana", "07": "Delhi", "08": "Rajasthan",
+    "09": "Uttar Pradesh", "10": "Bihar", "11": "Sikkim", "12": "Arunachal Pradesh",
+    "13": "Nagaland", "14": "Manipur", "15": "Mizoram", "16": "Tripura",
+    "17": "Meghalaya", "18": "Assam", "19": "West Bengal", "20": "Jharkhand",
+    "21": "Odisha", "22": "Chhattisgarh", "23": "Madhya Pradesh", "24": "Gujarat",
+    "25": "Daman & Diu", "26": "Dadra & Nagar Haveli", "27": "Maharashtra", "29": "Karnataka",
+    "30": "Goa", "31": "Lakshadweep", "32": "Kerala", "33": "Tamil Nadu",
+    "34": "Puducherry", "35": "Andaman & Nicobar Islands", "36": "Telangana", "37": "Andhra Pradesh",
+    "38": "Ladakh"
+};
+
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i;
+
+function validateGstAndGetState(gstin) {
+    if (!gstin) return null;
+    const clean = gstin.trim().toUpperCase();
+    if (clean.length >= 2) {
+        const prefix = clean.substring(0, 2);
+        const stateName = INDIAN_STATES[prefix];
+        const isValidFormat = GSTIN_REGEX.test(clean);
+        return { stateCode: prefix, stateName: stateName || "Unknown State", isValid: isValidFormat };
+    }
+    return null;
+}
+
+function updateGstBadge(badgeId, info) {
+    let badge = document.getElementById(badgeId);
+    if (!badge) return;
+    if (!info) {
+        badge.innerHTML = "";
+        badge.className = "gst-badge hidden";
+        return;
+    }
+    badge.classList.remove('hidden');
+    if (info.isValid) {
+        badge.className = "gst-badge badge-valid";
+        badge.innerHTML = `<i data-lucide="check-circle" class="icon-xs"></i> ${info.stateName}`;
+    } else {
+        badge.className = "gst-badge badge-info";
+        badge.innerHTML = `${info.stateName}`;
+    }
+    if (window.lucide) lucide.createIcons();
+}
+
+function checkAndAutoDetectGstMode() {
+    const sGst = currentState.sender.gst;
+    const cGst = currentState.client.gst;
+    
+    const sInfo = validateGstAndGetState(sGst);
+    const cInfo = validateGstAndGetState(cGst);
+    
+    updateGstBadge('senderGstBadge', sInfo);
+    updateGstBadge('clientGstBadge', cInfo);
+
+    if (sInfo && cInfo && sInfo.stateName !== "Unknown State" && cInfo.stateName !== "Unknown State") {
+        if (sInfo.stateCode === cInfo.stateCode) {
+            if (currentState.meta.taxMode !== "CGST_SGST" && currentState.meta.taxMode !== "NONE") {
+                currentState.meta.taxMode = "CGST_SGST";
+                if (DOM.taxTypeSelect) DOM.taxTypeSelect.value = "CGST_SGST";
+                showToast(`Auto-detected Intra-state GST (${sInfo.stateName}): CGST + SGST applied`);
+            }
+        } else {
+            if (currentState.meta.taxMode !== "IGST" && currentState.meta.taxMode !== "NONE") {
+                currentState.meta.taxMode = "IGST";
+                if (DOM.taxTypeSelect) DOM.taxTypeSelect.value = "IGST";
+                showToast(`Auto-detected Inter-state GST (${sInfo.stateName} to ${cInfo.stateName}): IGST applied`);
+            }
+        }
+    }
+}
 
 function getSymbol() {
     return CURRENCY_SYMBOLS[currentState.meta.currency] || "₹";
@@ -213,7 +293,7 @@ function bindEvents() {
         'invNumber', 'invDate', 'dueDate', 'currencySelect', 'taxTypeSelect',
         'senderName', 'senderGst', 'senderEmail', 'senderPhone', 'senderAddress', 'senderLogoUrl',
         'clientName', 'clientGst', 'clientEmail', 'clientPhone', 'clientAddress',
-        'discountInput', 'shippingInput', 'bankDetails', 'termsNotes'
+        'discountInput', 'shippingInput', 'bankDetails', 'termsNotes', 'upiIdInput'
     ];
 
     inputsToWatch.forEach(id => {
@@ -257,6 +337,9 @@ function syncFormToState() {
 
     currentState.notes.bankDetails = DOM.bankDetails.value;
     currentState.notes.terms = DOM.termsNotes.value;
+    if (DOM.upiIdInput) currentState.notes.upiId = DOM.upiIdInput.value;
+
+    checkAndAutoDetectGstMode();
 
     // Update currency prefixes
     document.querySelectorAll('.currency-prefix').forEach(el => el.textContent = getSymbol());
@@ -290,6 +373,9 @@ function populateFormFromState() {
 
     DOM.bankDetails.value = currentState.notes.bankDetails || "";
     DOM.termsNotes.value = currentState.notes.terms || "";
+    if (DOM.upiIdInput) DOM.upiIdInput.value = currentState.notes.upiId || "";
+
+    checkAndAutoDetectGstMode();
 
     document.querySelectorAll('.currency-prefix').forEach(el => el.textContent = getSymbol());
 
@@ -313,7 +399,7 @@ function renderItemsForm() {
             </div>
             <div class="form-group">
                 ${index === 0 ? '<label>HSN/SAC</label>' : ''}
-                <input type="text" class="input item-hsn" data-idx="${index}" placeholder="Code" value="${escapeHtml(item.hsn)}">
+                <input type="text" class="input item-hsn" list="hsnList" data-idx="${index}" placeholder="Code" value="${escapeHtml(item.hsn)}">
             </div>
             <div class="form-group">
                 ${index === 0 ? '<label>Qty</label>' : ''}
@@ -485,6 +571,56 @@ function updatePreview() {
     // Notes
     DOM.prevBankDetails.textContent = currentState.notes.bankDetails || "Bank info not specified.";
     DOM.prevTerms.textContent = currentState.notes.terms || "Thank you for your business!";
+
+    // Render UPI Payment QR Code
+    const upi = currentState.notes.upiId;
+    if (upi && grandTotal > 0 && DOM.prevQrBox) {
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(currentState.sender.name || "Merchant")}&am=${grandTotal.toFixed(2)}&cu=INR`;
+        DOM.prevQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(upiUrl)}`;
+        DOM.prevQrId.textContent = upi;
+        DOM.prevQrBox.classList.remove('hidden');
+    } else if (DOM.prevQrBox) {
+        DOM.prevQrBox.classList.add('hidden');
+    }
+
+    // Render GSTR Tax Summary Table
+    if (DOM.prevTaxTableBox && DOM.prevTaxTbody) {
+        if (totalTax > 0 && tMode !== "NONE") {
+            const hsnMap = {};
+            currentState.items.forEach(it => {
+                const hCode = (it.hsn && it.hsn.trim()) ? it.hsn.trim() : "General";
+                if (!hsnMap[hCode]) hsnMap[hCode] = { taxable: 0, taxRate: it.tax, taxAmt: 0 };
+                const amt = it.qty * it.rate;
+                hsnMap[hCode].taxable += amt;
+                hsnMap[hCode].taxAmt += (amt * it.tax) / 100;
+            });
+            
+            DOM.prevTaxTbody.innerHTML = "";
+            Object.keys(hsnMap).forEach(code => {
+                const data = hsnMap[code];
+                const tr = document.createElement('tr');
+                let cgstAmt = 0, sgstAmt = 0, igstAmt = 0;
+                if (tMode === "IGST" || tMode === "FLAT") {
+                    igstAmt = data.taxAmt;
+                } else {
+                    cgstAmt = data.taxAmt / 2;
+                    sgstAmt = data.taxAmt / 2;
+                }
+                tr.innerHTML = `
+                    <td><strong>${escapeHtml(code)}</strong> (${data.taxRate}%)</td>
+                    <td>${formatCurrency(data.taxable)}</td>
+                    <td>${cgstAmt > 0 ? formatCurrency(cgstAmt) : "-"}</td>
+                    <td>${sgstAmt > 0 ? formatCurrency(sgstAmt) : "-"}</td>
+                    <td>${igstAmt > 0 ? formatCurrency(igstAmt) : "-"}</td>
+                    <td><strong>${formatCurrency(data.taxAmt)}</strong></td>
+                `;
+                DOM.prevTaxTbody.appendChild(tr);
+            });
+            DOM.prevTaxTableBox.classList.remove('hidden');
+        } else {
+            DOM.prevTaxTableBox.classList.add('hidden');
+        }
+    }
 }
 
 /* ==========================================================================
